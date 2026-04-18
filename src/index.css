@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "react-grid-layout/css/styles.css";
+@import "react-resizable/css/styles.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-lime: #C1F11D;
+  --color-lime-dark: #a8d416;
+  --color-lime-light: #d4f75c;
+  --color-cream: #FFFEE9;
+  --color-ink: #111111;
+  --color-ink-secondary: #555555;
+  --color-ink-muted: #888888;
+
+  --color-card-light: #ffffff;
+  --color-card-dark: #1a1a1a;
+  --color-surface-light: #f8f8f2;
+  --color-surface-dark: #0d0d0d;
+  --color-border-light: #e5e5e0;
+  --color-border-dark: #2a2a2a;
+
+  --color-csat: #22c55e;
+  --color-dsat: #ef4444;
+  --color-neutral-tag: #f59e0b;
+  --color-human: #6366f1;
+  --color-bot: #8b5cf6;
+}
+
+/* Base resets */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #666;
+  border-radius: 3px;
+}
+
+/* Theme variables via data attribute */
+[data-theme="light"] {
+  --bg-primary: var(--color-cream);
+  --bg-card: var(--color-card-light);
+  --bg-surface: var(--color-surface-light);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-secondary);
+  --text-muted: var(--color-ink-muted);
+  --border-color: var(--color-border-light);
+  --accent: var(--color-lime);
+  --accent-text: var(--color-ink);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-primary: var(--color-surface-dark);
+  --bg-card: var(--color-card-dark);
+  --bg-surface: #151515;
+  --text-primary: #f0f0f0;
+  --text-secondary: #b0b0b0;
+  --text-muted: #777777;
+  --border-color: var(--color-border-dark);
+  --accent: var(--color-lime);
+  --accent-text: var(--color-ink);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Utility classes for theme */
+.bg-themed-card {
+  background-color: var(--bg-card);
+}
+.bg-themed-surface {
+  background-color: var(--bg-surface);
+}
+.text-themed {
+  color: var(--text-primary);
+}
+.text-themed-secondary {
+  color: var(--text-secondary);
+}
+.text-themed-muted {
+  color: var(--text-muted);
+}
+.border-themed {
+  border-color: var(--border-color);
+}
+.accent-bg {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- React Grid Layout customizations ---------- */
+.react-grid-item {
+  transition: transform 180ms ease, width 180ms ease, height 180ms ease, box-shadow 180ms ease;
+}
+.react-grid-item.react-grid-placeholder {
+  background: var(--accent) !important;
+  opacity: 0.15 !important;
+  border-radius: 16px;
+}
+.react-grid-item.react-draggable-dragging {
+  z-index: 40;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  cursor: grabbing !important;
+}
+.react-grid-item.resizing {
+  z-index: 30;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.drag-handle {
+  cursor: grab;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+/* Custom tiny resize handle dots in corners/edges */
+.react-grid-item > .react-resizable-handle {
+  width: 18px;
+  height: 18px;
+  opacity: 0.35;
+  transition: opacity 140ms ease;
+}
+.react-grid-item:hover > .react-resizable-handle {
+  opacity: 0.85;
+}
+.react-grid-item > .react-resizable-handle::after {
+  border-color: var(--text-muted);
+}
+.react-grid-item > .react-resizable-handle.react-resizable-handle-se { right: 2px; bottom: 2px; }
+.react-grid-item > .react-resizable-handle.react-resizable-handle-sw { left: 2px; bottom: 2px; transform: rotate(90deg); }
+.react-grid-item > .react-resizable-handle.react-resizable-handle-ne { right: 2px; top: 2px; transform: rotate(-90deg); }
+.react-grid-item > .react-resizable-handle.react-resizable-handle-nw { left: 2px; top: 2px; transform: rotate(180deg); }
