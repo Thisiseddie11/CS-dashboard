@@ -16,6 +16,44 @@ async function loadJsPdf() {
   return mod.jsPDF;
 }
 
+/**
+ * html2canvas does not reliably render `<textarea>` content — in particular,
+ * newlines and wrapped lines are collapsed so long notes appear on a single
+ * line, with a large part truncated. To work around that we walk the cloned
+ * DOM right before rasterising and swap every textarea for a styled `<div>`
+ * that inherits the same look but uses `white-space: pre-wrap`, so every
+ * newline and soft-wrap is preserved in the PNG.
+ */
+function replaceTextareasWithDivs(clonedDoc: Document) {
+  const textareas = Array.from(clonedDoc.querySelectorAll('textarea'));
+  for (const ta of textareas) {
+    const value = ta.value ?? '';
+    const cs = clonedDoc.defaultView?.getComputedStyle(ta);
+    const div = clonedDoc.createElement('div');
+    div.textContent = value;
+    // Copy the textarea's visual styling so the replacement looks identical.
+    if (cs) {
+      const propsToCopy = [
+        'font', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
+        'lineHeight', 'letterSpacing', 'color', 'backgroundColor',
+        'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+        'border', 'borderRadius', 'boxSizing', 'textAlign',
+        'width', 'minHeight',
+      ] as const;
+      for (const p of propsToCopy) {
+        const v = cs.getPropertyValue(p as string);
+        if (v) div.style.setProperty(p as string, v);
+      }
+    }
+    div.style.whiteSpace = 'pre-wrap';
+    div.style.wordBreak = 'break-word';
+    div.style.overflow = 'visible';
+    // Reserve at least one line so empty notes keep the same footprint.
+    if (!value) div.textContent = '\u00A0';
+    ta.replaceWith(div);
+  }
+}
+
 export async function exportElementAsPng(
   element: HTMLElement,
   filename: string,
@@ -27,6 +65,9 @@ export async function exportElementAsPng(
     useCORS: true,
     backgroundColor: null,
     logging: false,
+    onclone: (clonedDoc) => {
+      replaceTextareasWithDivs(clonedDoc);
+    },
   });
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
@@ -53,6 +94,9 @@ export async function exportPageAsPdf(): Promise<void> {
     useCORS: true,
     backgroundColor: null,
     logging: false,
+    onclone: (clonedDoc) => {
+      replaceTextareasWithDivs(clonedDoc);
+    },
   });
 
   const imgData = canvas.toDataURL('image/png');

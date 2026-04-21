@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useCallback } from 'react';
 import { ChevronDown, ChevronUp, Camera, GripVertical, Maximize2 } from 'lucide-react';
-import type { NormalizedRow, BreakdownItem, Filters } from '../types';
+import type { NormalizedRow, BreakdownItem, MultiFilterKey } from '../types';
 import { computeBreakdown } from '../utils/metrics';
 import { formatPct } from '../utils/formatters';
 import { useStore } from '../store/useStore';
@@ -8,7 +8,7 @@ import { exportElementAsPng } from '../utils/exportImage';
 import { breakdownInsights } from '../utils/insights';
 import FullscreenPanel from './FullscreenPanel';
 
-export const BREAKDOWNS: { field: keyof NormalizedRow; label: string; filterKey: keyof Filters }[] = [
+export const BREAKDOWNS: { field: keyof NormalizedRow; label: string; filterKey: MultiFilterKey }[] = [
   { field: 'country', label: 'By Country', filterKey: 'country' },
   { field: 'language', label: 'By Language', filterKey: 'language' },
   { field: 'contactCategory', label: 'By Category', filterKey: 'contactCategory' },
@@ -104,7 +104,7 @@ export function BreakdownCard({
 }: {
   label: string;
   items: BreakdownItem[];
-  filterKey: keyof Filters;
+  filterKey: MultiFilterKey;
 }) {
   const setFilter = useStore((s) => s.setFilter);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -120,7 +120,7 @@ export function BreakdownCard({
 
   const insights = useMemo(() => breakdownInsights(items), [items]);
   const tableNode = (
-    <BreakdownTable items={items} onRowClick={(val) => setFilter(filterKey, val)} />
+    <BreakdownTable items={items} onRowClick={(val) => setFilter(filterKey, [val])} />
   );
 
   return (

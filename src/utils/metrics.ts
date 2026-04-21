@@ -80,7 +80,10 @@ export function computeAgentStats(data: NormalizedRow[]): AgentStats[] {
       dsatPct: pct(dsatCount, sentimentRows.length),
       avgAsa: avg(rows.map(r => r.speedOfAnswer)),
       avgAwt: avg(rows.map(r => r.waitingTime)),
+      avgArt: avg(rows.map(r => r.replyTime)),
       avgAht: avg(rows.map(r => r.handleTime)),
+      avgAhtOperator: avg(rows.map(r => r.handleTimeByOperator)),
+      avgAhtStrike: avg(rows.map(r => r.handleTimeByStrike)),
       serviceLevelPct: pct(slRows.filter(r => r.serviceLevel === 'In SL').length, slRows.length),
       closedRate: pct(closedRows.length, rows.length),
     };

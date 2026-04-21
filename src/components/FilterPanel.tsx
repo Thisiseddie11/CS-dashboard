@@ -3,6 +3,7 @@ import { Filter, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getUniqueValues } from '../utils/filtering';
 import type { Granularity } from '../types';
+import MultiSelect from './MultiSelect';
 
 const GRANULARITY_OPTIONS: { value: Granularity; label: string }[] = [
   { value: 'auto', label: 'Auto' },
@@ -11,33 +12,6 @@ const GRANULARITY_OPTIONS: { value: Granularity; label: string }[] = [
   { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },
 ];
-
-interface SelectProps {
-  label: string;
-  value: string;
-  options: string[];
-  onChange: (val: string) => void;
-}
-
-function FilterSelect({ label, value, options, onChange }: SelectProps) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label className="text-[11px] font-medium text-themed-muted uppercase tracking-wider">
-        {label}
-      </label>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-themed-surface border border-themed rounded-lg px-3 py-2 text-sm text-themed focus:outline-none focus:ring-2 focus:ring-lime/30 transition appearance-none"
-      >
-        <option value="">All</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
 
 export default function FilterPanel() {
   const rawData = useStore((s) => s.rawData);
@@ -55,6 +29,7 @@ export default function FilterPanel() {
     agent: getUniqueValues(rawData, 'operator').filter(Boolean),
     contactCategory: getUniqueValues(rawData, 'contactCategory'),
     contactReason: getUniqueValues(rawData, 'contactReason'),
+    reasonDetails: getUniqueValues(rawData, 'reasonDetails'),
     status: getUniqueValues(rawData, 'status'),
     language: getUniqueValues(rawData, 'language'),
     vertical: getUniqueValues(rawData, 'vertical'),
@@ -62,7 +37,14 @@ export default function FilterPanel() {
     sentiment: ['CSAT', 'DSAT', 'Neutral', 'Without answer'],
   }), [rawData]);
 
-  const activeCount = Object.entries(filters).filter(([, v]) => v !== '').length;
+  const activeCount = useMemo(() => {
+    let n = 0;
+    for (const [, v] of Object.entries(filters)) {
+      if (Array.isArray(v)) n += v.length > 0 ? 1 : 0;
+      else if (typeof v === 'string' && v !== '') n += 1;
+    }
+    return n;
+  }, [filters]);
 
   const dateRange = rawData.reduce<{ min: number; max: number } | null>((acc, r) => {
     if (!r.date) return acc;
@@ -90,6 +72,9 @@ export default function FilterPanel() {
               {activeCount}
             </span>
           )}
+          <span className="text-[10px] text-themed-muted ml-2">
+            Tip: click a dropdown to tick multiple values
+          </span>
         </div>
         {filtersOpen ? <ChevronUp size={16} className="text-themed-muted" /> : <ChevronDown size={16} className="text-themed-muted" />}
       </button>
@@ -97,67 +82,73 @@ export default function FilterPanel() {
       {filtersOpen && (
         <div className="px-5 pb-5 border-t border-themed pt-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            <FilterSelect
+            <MultiSelect
               label="Handler"
               value={filters.handlerType}
               options={['Human', 'Bot']}
               onChange={(v) => setFilter('handlerType', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Country"
               value={filters.country}
               options={options.country}
               onChange={(v) => setFilter('country', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="City"
               value={filters.city}
               options={options.city}
               onChange={(v) => setFilter('city', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Agent"
               value={filters.agent}
               options={options.agent}
               onChange={(v) => setFilter('agent', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Category"
               value={filters.contactCategory}
               options={options.contactCategory}
               onChange={(v) => setFilter('contactCategory', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Reason"
               value={filters.contactReason}
               options={options.contactReason}
               onChange={(v) => setFilter('contactReason', v)}
             />
-            <FilterSelect
+            <MultiSelect
+              label="Reason details"
+              value={filters.reasonDetails}
+              options={options.reasonDetails}
+              onChange={(v) => setFilter('reasonDetails', v)}
+            />
+            <MultiSelect
               label="Status"
               value={filters.status}
               options={options.status}
               onChange={(v) => setFilter('status', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Language"
               value={filters.language}
               options={options.language}
               onChange={(v) => setFilter('language', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Vertical"
               value={filters.vertical}
               options={options.vertical}
               onChange={(v) => setFilter('vertical', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Who contacts"
               value={filters.whoContacts}
               options={options.whoContacts}
               onChange={(v) => setFilter('whoContacts', v)}
             />
-            <FilterSelect
+            <MultiSelect
               label="Sentiment"
               value={filters.sentiment}
               options={options.sentiment}

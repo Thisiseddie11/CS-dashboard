@@ -16,6 +16,8 @@ import EmptyState from './EmptyState';
 import FloatingFilterBar from './FloatingResetButton';
 import { exportToCsv } from '../utils/csvParser';
 import { exportPageAsPng, exportPageAsPdf } from '../utils/exportImage';
+import BdReport from './bd/BdReport';
+import TeamPerformance from './team/TeamPerformance';
 
 export default function AppLayout() {
   const uploadState = useStore((s) => s.uploadState);
@@ -23,6 +25,7 @@ export default function AppLayout() {
   const selectedAgent = useStore((s) => s.selectedAgent);
   const setSelectedAgent = useStore((s) => s.setSelectedAgent);
   const rawData = useStore((s) => s.rawData);
+  const currentPage = useStore((s) => s.currentPage);
 
   const filtered = useFilteredData();
   const kpis = useKpis(filtered);
@@ -94,9 +97,17 @@ export default function AppLayout() {
       <main id="dashboard-content" className={`flex-1 px-4 lg:px-6 py-4 space-y-4 max-w-[1600px] mx-auto w-full ${hasData ? 'pb-28' : ''}`}>
         <CsvUploader />
 
-        {!hasData && <EmptyState />}
+        {currentPage === 'dashboard' && !hasData && <EmptyState />}
+        {currentPage === 'team-performance' && !hasData && <EmptyState />}
 
-        {hasData && (
+        {currentPage === 'team-performance' && hasData && (
+          <>
+            <FilterPanel />
+            <TeamPerformance />
+          </>
+        )}
+
+        {currentPage === 'dashboard' && hasData && (
           <>
             <FilterPanel />
 
@@ -170,9 +181,11 @@ export default function AppLayout() {
             )}
           </>
         )}
+
+        {currentPage === 'bd-report' && <BdReport />}
       </main>
 
-      {hasData && <FloatingFilterBar />}
+      {hasData && (currentPage === 'dashboard' || currentPage === 'team-performance') && <FloatingFilterBar />}
 
       <footer className="border-t border-themed px-6 py-3 text-center text-[11px] text-themed-muted">
         CS Ops Dashboard · Made by Noureddine

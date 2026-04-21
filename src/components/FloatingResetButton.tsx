@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { RotateCcw, Filter, X, ChevronUp, ChevronDown, Clock, Calendar, Tag } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getUniqueValues } from '../utils/filtering';
-import type { Granularity } from '../types';
+import type { Granularity, MultiFilterKey } from '../types';
+import MultiSelect from './MultiSelect';
 
 const GRANULARITY_OPTIONS: { value: Granularity; label: string }[] = [
   { value: 'auto', label: 'Auto' },
@@ -12,38 +13,16 @@ const GRANULARITY_OPTIONS: { value: Granularity; label: string }[] = [
   { value: 'weekly', label: 'Week' },
 ];
 
-function MiniSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: string[];
-  onChange: (v: string) => void;
-}) {
-  const isActive = value !== '';
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-[8px] font-semibold uppercase tracking-widest text-themed-muted">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`text-[11px] rounded-md px-2 py-1 border focus:outline-none focus:ring-1 focus:ring-lime/40 transition appearance-none min-w-[90px] ${
-          isActive
-            ? 'bg-lime/10 border-lime/40 text-themed font-medium'
-            : 'bg-themed-surface border-themed text-themed-secondary'
-        }`}
-      >
-        <option value="">All</option>
-        {options.map((o) => (
-          <option key={o} value={o}>{o}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
+const PILL_FILTER_CONFIG: { key: MultiFilterKey; label: string }[] = [
+  { key: 'handlerType', label: 'Handler' },
+  { key: 'country', label: 'Country' },
+  { key: 'agent', label: 'Agent' },
+  { key: 'contactCategory', label: 'Category' },
+  { key: 'sentiment', label: 'Satisfaction' },
+  { key: 'language', label: 'Language' },
+  { key: 'vertical', label: 'Vertical' },
+  { key: 'status', label: 'Status' },
+];
 
 export default function FloatingFilterBar() {
   const rawData = useStore((s) => s.rawData);
@@ -56,7 +35,14 @@ export default function FloatingFilterBar() {
   const setShowAllLabels = useStore((s) => s.setShowAllLabels);
   const [expanded, setExpanded] = useState(true);
 
-  const activeCount = Object.values(filters).filter(v => v !== '').length;
+  const activeCount = useMemo(() => {
+    let n = 0;
+    for (const [, value] of Object.entries(filters)) {
+      if (Array.isArray(value)) n += value.length > 0 ? 1 : 0;
+      else if (typeof value === 'string' && value !== '') n += 1;
+    }
+    return n;
+  }, [filters]);
 
   const options = useMemo(() => ({
     country: getUniqueValues(rawData, 'country'),
@@ -79,21 +65,39 @@ export default function FloatingFilterBar() {
   const minDateStr = dateRange ? new Date(dateRange.min).toISOString().split('T')[0] : '';
   const maxDateStr = dateRange ? new Date(dateRange.max).toISOString().split('T')[0] : '';
 
-  // Active filter pills for the collapsed state
+  // Active pills: one pill per selected value, so the user can remove a single
+  // value without resetting the whole filter.
   const activeTags = useMemo(() => {
-    const tags: { key: string; label: string; value: string }[] = [];
-    if (filters.handlerType) tags.push({ key: 'handlerType', label: 'Handler', value: filters.handlerType });
-    if (filters.country) tags.push({ key: 'country', label: 'Country', value: filters.country });
-    if (filters.agent) tags.push({ key: 'agent', label: 'Agent', value: filters.agent });
-    if (filters.contactCategory) tags.push({ key: 'contactCategory', label: 'Category', value: filters.contactCategory });
-    if (filters.sentiment) tags.push({ key: 'sentiment', label: 'Satisfaction', value: filters.sentiment });
-    if (filters.language) tags.push({ key: 'language', label: 'Language', value: filters.language });
-    if (filters.vertical) tags.push({ key: 'vertical', label: 'Vertical', value: filters.vertical });
-    if (filters.status) tags.push({ key: 'status', label: 'Status', value: filters.status });
-    if (filters.dateFrom) tags.push({ key: 'dateFrom', label: 'From', value: filters.dateFrom });
-    if (filters.dateTo) tags.push({ key: 'dateTo', label: 'To', value: filters.dateTo });
+    const tags: { key: MultiFilterKey | 'dateFrom' | 'dateTo'; label: string; value: string; onRemove: () => void }[] = [];
+    for (const { key, label } of PILL_FILTER_CONFIG) {
+      const values = filters[key];
+      for (const v of values) {
+        tags.push({
+          key,
+          label,
+          value: v,
+          onRemove: () => setFilter(key, values.filter((x) => x !== v)),
+        });
+      }
+    }
+    if (filters.dateFrom) {
+      tags.push({
+        key: 'dateFrom',
+        label: 'From',
+        value: filters.dateFrom,
+        onRemove: () => setFilter('dateFrom', ''),
+      });
+    }
+    if (filters.dateTo) {
+      tags.push({
+        key: 'dateTo',
+        label: 'To',
+        value: filters.dateTo,
+        onRemove: () => setFilter('dateTo', ''),
+      });
+    }
     return tags;
-  }, [filters]);
+  }, [filters, setFilter]);
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-[110]">
@@ -117,16 +121,17 @@ export default function FloatingFilterBar() {
 
             {/* Active filter pills (always visible) */}
             <div className="flex-1 flex items-center gap-1.5 overflow-x-auto min-w-0">
-              {activeTags.map((tag) => (
+              {activeTags.map((tag, i) => (
                 <span
-                  key={tag.key}
+                  key={`${tag.key}-${tag.value}-${i}`}
                   className="shrink-0 flex items-center gap-1 bg-lime/10 border border-lime/20 text-[10px] font-medium text-themed px-2 py-0.5 rounded-full"
                 >
                   <span className="text-themed-muted">{tag.label}:</span>
                   <span>{tag.value}</span>
                   <button
-                    onClick={() => setFilter(tag.key as keyof typeof filters, '')}
+                    onClick={tag.onRemove}
                     className="text-themed-muted hover:text-dsat transition ml-0.5"
+                    title={`Remove ${tag.label}: ${tag.value}`}
                   >
                     <X size={9} />
                   </button>
@@ -183,49 +188,58 @@ export default function FloatingFilterBar() {
                     ))}
                   </div>
                 </div>
-                <MiniSelect
+
+                <MultiSelect
+                  compact
                   label="Handler"
                   value={filters.handlerType}
                   options={['Human', 'Bot']}
                   onChange={(v) => setFilter('handlerType', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Country"
                   value={filters.country}
                   options={options.country}
                   onChange={(v) => setFilter('country', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Agent"
                   value={filters.agent}
                   options={options.agent}
                   onChange={(v) => setFilter('agent', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Category"
                   value={filters.contactCategory}
                   options={options.contactCategory}
                   onChange={(v) => setFilter('contactCategory', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Satisfaction"
                   value={filters.sentiment}
                   options={options.sentiment}
                   onChange={(v) => setFilter('sentiment', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Language"
                   value={filters.language}
                   options={options.language}
                   onChange={(v) => setFilter('language', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Vertical"
                   value={filters.vertical}
                   options={options.vertical}
                   onChange={(v) => setFilter('vertical', v)}
                 />
-                <MiniSelect
+                <MultiSelect
+                  compact
                   label="Status"
                   value={filters.status}
                   options={options.status}

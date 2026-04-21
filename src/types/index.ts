@@ -36,21 +36,38 @@ export interface NormalizedRow {
 }
 
 export interface Filters {
-  handlerType: string;
-  country: string;
-  city: string;
-  agent: string;
-  contactCategory: string;
-  contactReason: string;
-  reasonDetails: string;
-  status: string;
-  language: string;
-  vertical: string;
-  whoContacts: string;
-  sentiment: string;
+  /** Empty array = "all". All categorical filters accept multiple selections. */
+  handlerType: string[];
+  country: string[];
+  city: string[];
+  agent: string[];
+  contactCategory: string[];
+  contactReason: string[];
+  reasonDetails: string[];
+  status: string[];
+  language: string[];
+  vertical: string[];
+  whoContacts: string[];
+  sentiment: string[];
+  /** Date range stays as a single ISO date string (inclusive). */
   dateFrom: string;
   dateTo: string;
 }
+
+/** Keys of Filters that hold multi-select string[] values. */
+export type MultiFilterKey =
+  | 'handlerType'
+  | 'country'
+  | 'city'
+  | 'agent'
+  | 'contactCategory'
+  | 'contactReason'
+  | 'reasonDetails'
+  | 'status'
+  | 'language'
+  | 'vertical'
+  | 'whoContacts'
+  | 'sentiment';
 
 export type Granularity = 'auto' | '30min' | '1hour' | 'daily' | 'weekly';
 
@@ -82,7 +99,14 @@ export interface AgentStats {
   dsatPct: number;
   avgAsa: number | null;
   avgAwt: number | null;
+  /** Average reply time (seconds). */
+  avgArt: number | null;
+  /** Total handle time average. */
   avgAht: number | null;
+  /** Handle time averaged per operator session. */
+  avgAhtOperator: number | null;
+  /** Handle time averaged per strike. */
+  avgAhtStrike: number | null;
   serviceLevelPct: number;
   closedRate: number;
 }
@@ -108,4 +132,101 @@ export interface UploadState {
   columns: string[];
   errors: string[];
   warnings: string[];
+}
+
+export type AppPage = 'dashboard' | 'bd-report' | 'team-performance';
+
+export type BdGranularity = 'weekly' | 'monthly';
+
+export type BdSentimentFilter = 'CSAT' | 'DSAT' | 'Neutral';
+
+export type BdBlockId = 'global' | 'reasons' | 'sentiment' | 'notes';
+
+export interface BdBlockConfig {
+  visible: boolean;
+  title: string; // '' means use the default auto title
+  /** Explicit pixel height in slide design coordinates. null/undefined = auto/flex. */
+  height?: number | null;
+}
+
+export interface BdSlideCustomization {
+  order: BdBlockId[];
+  blocks: Record<BdBlockId, BdBlockConfig>;
+  background: string; // CSS color or ''
+  accent: string;     // hex color for "reasons"
+  sentimentAuto: boolean; // true = use sentiment-derived color, false = reuse accent
+  pairCategories: boolean;
+  /** How many categories to show in each category block (default 3). */
+  topCategories: number;
+  /** How many reasons to show inside each category (default 3). */
+  topReasons: number;
+}
+
+export interface BdFilters {
+  /** Empty arrays = "all". */
+  country: string[];
+  vertical: string[];
+  handlerType: string[]; // subset of ['Human', 'Bot']
+  contactCategory: string[];
+  contactReason: string[];
+  reasonDetails: string[];
+}
+
+export type BdMultiFilterKey = keyof BdFilters;
+
+export interface BdKpis {
+  totalVolume: number;
+  automationRatePct: number;
+  serviceLevelPct: number;
+  avgAwt: number | null;
+  avgAht: number | null;
+  csatPct: number;
+  dsatPct: number;
+  csatHumanInPct: number;
+}
+
+export interface BdReasonItem {
+  label: string;
+  count: number;
+  pct: number;
+  trend?: number[];
+}
+
+/**
+ * A generic drill-down row used by the deep-dive modal when breaking a parent
+ * entity (category or reason) down into its children (reasons or details).
+ */
+export interface BdDrillItem {
+  label: string;
+  count: number;
+  pct: number;
+  trend: number[];
+}
+
+export interface BdCategoryBlock {
+  category: string;
+  count: number;
+  pct: number;
+  topReasons: BdReasonItem[];
+  trend?: number[];
+}
+
+export interface BdPeriodBucket {
+  key: string;
+  label: string;
+  shortLabel: string;
+  start: Date;
+  end: Date;
+  rows: NormalizedRow[];
+}
+
+export interface BdKpiSeries {
+  totalVolume: number[];
+  automationRatePct: number[];
+  serviceLevelPct: number[];
+  avgAwt: (number | null)[];
+  avgAht: (number | null)[];
+  csatPct: number[];
+  dsatPct: number[];
+  csatHumanInPct: number[];
 }
