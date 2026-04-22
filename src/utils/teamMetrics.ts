@@ -221,6 +221,9 @@ export type AgentTrendMetric =
   | 'avgAhtStrike'
   | 'serviceLevelPct';
 
+/** Max agents listed / drawable in Agent Performance trend (by-agent view). */
+export const AGENT_TREND_MAX_LINES = 36;
+
 function bucketStart(d: Date, bucket: TrendBucket): Date {
   switch (bucket) {
     case 'hour':
@@ -478,6 +481,90 @@ export function computeAgentTimeSeries(
     rows: rowsOut,
     totals,
   };
+}
+
+export interface TeamOverallTimeSeriesResult {
+  bucketKeys: string[];
+  rows: Record<string, string | number | null>[];
+}
+
+/**
+ * Single-series time buckets: all human-agent rows aggregated per period
+ * (same bucketing as {@link computeAgentTimeSeries}).
+ */
+export function computeTeamOverallTimeSeries(
+  data: NormalizedRow[],
+  bucket: TrendBucket,
+  metric: AgentTrendMetric,
+): TeamOverallTimeSeriesResult {
+  const rowsIn = data.filter((r) => r.isHuman && r.operator !== '');
+  const byBucket = new Map<string, AccumulatedCell>();
+  const bucketStartByKey = new Map<string, Date>();
+
+  for (const r of rowsIn) {
+    const ts = bestTimestamp(r);
+    if (!ts) continue;
+    const start = bucketStart(ts, bucket);
+    const key = bucketKey(start, bucket);
+    if (!bucketStartByKey.has(key)) bucketStartByKey.set(key, start);
+
+    let cell = byBucket.get(key);
+    if (!cell) {
+      cell = emptyCell();
+      byBucket.set(key, cell);
+    }
+    cell.volume += 1;
+    if (r.sentiment === 'CSAT' || r.sentiment === 'DSAT' || r.sentiment === 'Neutral') {
+      cell.sentimentTotal += 1;
+      if (r.sentiment === 'CSAT') cell.csat += 1;
+      else if (r.sentiment === 'DSAT') cell.dsat += 1;
+      else cell.neutral += 1;
+    }
+    if (r.handleTime != null) {
+      cell.ahtSum += r.handleTime;
+      cell.ahtCount += 1;
+    }
+    if (r.handleTimeByOperator != null) {
+      cell.ahtOpSum += r.handleTimeByOperator;
+      cell.ahtOpCount += 1;
+    }
+    if (r.handleTimeByStrike != null) {
+      cell.ahtStrikeSum += r.handleTimeByStrike;
+      cell.ahtStrikeCount += 1;
+    }
+    if (r.waitingTime != null) {
+      cell.awtSum += r.waitingTime;
+      cell.awtCount += 1;
+    }
+    if (r.speedOfAnswer != null) {
+      cell.asaSum += r.speedOfAnswer;
+      cell.asaCount += 1;
+    }
+    if (r.replyTime != null) {
+      cell.artSum += r.replyTime;
+      cell.artCount += 1;
+    }
+    if (r.serviceLevel === 'In SL' || r.serviceLevel === 'Out of SL') {
+      cell.slTotal += 1;
+      if (r.serviceLevel === 'In SL') cell.inSl += 1;
+    }
+  }
+
+  const bucketKeys = Array.from(bucketStartByKey.keys()).sort();
+  const bucketLabels = bucketKeys.map((k) =>
+    bucketLabel(bucketStartByKey.get(k) as Date, bucket),
+  );
+
+  const rows = bucketKeys.map((k, i) => {
+    const cell = byBucket.get(k);
+    return {
+      bucket: bucketLabels[i],
+      bucketKey: k,
+      overall: cell ? cellMetric(cell, metric) : null,
+    };
+  });
+
+  return { bucketKeys, rows };
 }
 
 /** A stable, high-contrast palette for agent lines. */

@@ -134,7 +134,19 @@ export interface UploadState {
   warnings: string[];
 }
 
-export type AppPage = 'dashboard' | 'bd-report' | 'team-performance';
+export type AppPage = 'dashboard' | 'bd-report' | 'team-performance' | 'qa-dashboard';
+
+export type {
+  QaRow,
+  QaFilters,
+  QaUploadState,
+  QaCriterionKey,
+  QaScoreBand,
+  QaCommentTier,
+  QaReviewerSource,
+  QaAutomationKind,
+} from './qa';
+export { DEFAULT_QA_FILTERS, QA_CRITERION_KEYS } from './qa';
 
 export type BdGranularity = 'weekly' | 'monthly';
 

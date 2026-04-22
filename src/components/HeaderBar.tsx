@@ -1,4 +1,4 @@
-import { BarChart3, Calendar, Database, Clock, MonitorSmartphone, LayoutDashboard, Presentation, Users2 } from 'lucide-react';
+import { BarChart3, Calendar, Database, Clock, MonitorSmartphone, LayoutDashboard, Presentation, Users2, ClipboardCheck } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { useFilteredData } from '../hooks/useFilteredData';
 import { usePwa } from '../hooks/usePwa';
@@ -27,40 +27,59 @@ export default function HeaderBar() {
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={14} /> },
     { id: 'team-performance', label: 'Team Performance', icon: <Users2 size={14} /> },
     { id: 'bd-report', label: 'BD Report', icon: <Presentation size={14} /> },
+    { id: 'qa-dashboard', label: 'QA data', icon: <ClipboardCheck size={14} /> },
   ];
 
   return (
-    <header className="bg-themed-card border-b border-themed px-6 py-4">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl accent-bg flex items-center justify-center">
-            <BarChart3 size={20} />
+    <header className="sticky top-0 z-50 bg-themed-card border-b border-themed px-4 sm:px-6 py-3 sm:py-4 shadow-sm">
+      <div className="max-w-[1600px] mx-auto w-full flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl accent-bg flex items-center justify-center shrink-0">
+              <BarChart3 size={20} />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-bold text-themed truncate">CS Ops Dashboard</h1>
+              <p className="text-xs text-themed-muted">by Noureddine</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-themed">CS Ops Dashboard</h1>
-            <p className="text-xs text-themed-muted">by Noureddine</p>
-          </div>
-
-          <nav className="ml-4 flex items-center gap-1 bg-themed-surface border border-themed rounded-lg p-1">
-            {tabs.map(t => (
+          <div className="flex items-center gap-2 shrink-0">
+            {canInstall && (
               <button
-                key={t.id}
-                onClick={() => setCurrentPage(t.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${
-                  currentPage === t.id
-                    ? 'accent-bg'
-                    : 'text-themed-muted hover:text-themed'
-                }`}
+                onClick={install}
+                className="flex items-center gap-1.5 accent-bg px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-90 transition"
               >
-                {t.icon}
-                {t.label}
+                <MonitorSmartphone size={14} />
+                Install App
               </button>
-            ))}
-          </nav>
+            )}
+            <ThemeSwitcher />
+          </div>
         </div>
 
+        <nav
+          aria-label="Main pages"
+          className="flex flex-wrap items-center gap-1 bg-themed-surface border border-themed rounded-lg p-1 w-full"
+        >
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setCurrentPage(t.id)}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition whitespace-nowrap ${
+                currentPage === t.id
+                  ? 'accent-bg'
+                  : 'text-themed-muted hover:text-themed'
+              }`}
+            >
+              {t.icon}
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
         {uploadState.status === 'success' && (
-          <div className="flex flex-wrap items-center gap-4 text-xs text-themed-secondary">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-themed-secondary">
             <span className="flex items-center gap-1.5">
               <Calendar size={13} />
               {formatDate(minDate)} — {formatDate(maxDate)}
@@ -75,19 +94,6 @@ export default function HeaderBar() {
             </span>
           </div>
         )}
-
-        <div className="flex items-center gap-2">
-          {canInstall && (
-            <button
-              onClick={install}
-              className="flex items-center gap-1.5 accent-bg px-3 py-1.5 rounded-lg text-xs font-semibold hover:opacity-90 transition"
-            >
-              <MonitorSmartphone size={14} />
-              Install App
-            </button>
-          )}
-          <ThemeSwitcher />
-        </div>
       </div>
     </header>
   );

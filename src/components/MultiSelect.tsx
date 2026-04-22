@@ -37,6 +37,9 @@ export interface MultiSelectProps {
   className?: string;
   /** Min-width of the popover (defaults to 220px). */
   popoverMinWidth?: number;
+
+  /** Optional: show friendly labels while `value` / `options` stay as raw ids. */
+  formatOption?: (id: string) => string;
 }
 
 /**
@@ -63,6 +66,7 @@ export default function MultiSelect({
   disabledHint,
   className = '',
   popoverMinWidth = 220,
+  formatOption = (id) => id,
 }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -145,8 +149,8 @@ export default function MultiSelect({
   // Display text on the trigger.
   const display = (() => {
     if (selectedCount === 0) return allLabel;
-    if (selectedCount === 1) return value[0];
-    if (selectedCount === 2) return value.join(', ');
+    if (selectedCount === 1) return formatOption(value[0]);
+    if (selectedCount === 2) return `${formatOption(value[0])}, ${formatOption(value[1])}`;
     return `${selectedCount} selected`;
   })();
 
@@ -181,7 +185,7 @@ export default function MultiSelect({
         ref={triggerRef}
         type="button"
         disabled={disabled}
-        title={disabled ? disabledHint : value.join(', ') || allLabel}
+        title={disabled ? disabledHint : value.map(formatOption).join(', ') || allLabel}
         onClick={() => setOpen((v) => !v)}
         className={triggerClass}
       >
@@ -255,7 +259,7 @@ export default function MultiSelect({
                         >
                           <Check size={11} strokeWidth={3} />
                         </span>
-                        <span className="truncate">{opt}</span>
+                        <span className="truncate">{formatOption(opt)}</span>
                       </button>
                     );
                   })

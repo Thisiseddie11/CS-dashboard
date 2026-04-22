@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Upload, FileText, CheckCircle2, AlertTriangle, X, Info } from 'lucide-react';
+import { Upload, FileText, CheckCircle2, AlertTriangle, X, Info, ClipboardCheck } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { parseCsvFile } from '../utils/csvParser';
 import { normalizeDataset } from '../utils/normalize';
@@ -10,6 +10,7 @@ export default function CsvUploader() {
   const setUploadState = useStore((s) => s.setUploadState);
   const uploadState = useStore((s) => s.uploadState);
   const resetAll = useStore((s) => s.resetAll);
+  const setCurrentPage = useStore((s) => s.setCurrentPage);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -121,6 +122,20 @@ export default function CsvUploader() {
             ))}
           </div>
         )}
+
+        <div className="mt-4 pt-4 border-t border-themed flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-xs text-themed-muted">
+            <strong className="text-themed">QA reviews</strong> use a separate file (Excel or CSV). They do not upload here.
+          </p>
+          <button
+            type="button"
+            onClick={() => setCurrentPage('qa-dashboard')}
+            className="inline-flex items-center justify-center gap-2 shrink-0 text-xs font-semibold px-4 py-2 rounded-lg border border-lime/40 bg-lime/10 text-lime hover:bg-lime/20 transition"
+          >
+            <ClipboardCheck size={14} />
+            Open QA data page
+          </button>
+        </div>
       </div>
     );
   }
@@ -159,47 +174,71 @@ export default function CsvUploader() {
   }
 
   return (
-    <div
-      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={handleDrop}
-      onClick={() => inputRef.current?.click()}
-      className={`bg-themed-card rounded-2xl border-2 border-dashed cursor-pointer transition-all p-10 text-center ${
-        dragOver
-          ? 'border-lime bg-lime/5 scale-[1.01]'
-          : 'border-themed hover:border-lime/50'
-      }`}
-    >
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".csv"
-        onChange={handleFileSelect}
-        className="hidden"
-      />
-      <div className="flex flex-col items-center gap-3">
-        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition ${
-          dragOver ? 'accent-bg' : 'bg-themed-surface'
-        }`}>
-          {dragOver ? <FileText size={24} /> : <Upload size={24} className="text-themed-muted" />}
-        </div>
-        <div>
-          <p className="font-semibold text-themed">
-            {dragOver ? 'Drop your CSV here' : 'Upload your CSV file'}
-          </p>
-          <p className="text-xs text-themed-muted mt-1">
-            Drag & drop or click to browse · CSV format only
-          </p>
-        </div>
-        <div className="mt-4 p-3 bg-themed-surface rounded-xl max-w-md text-left">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-themed-secondary mb-2">
-            <Info size={12} />
-            Expected columns
+    <div className="space-y-3">
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={handleDrop}
+        onClick={() => inputRef.current?.click()}
+        className={`bg-themed-card rounded-2xl border-2 border-dashed cursor-pointer transition-all p-10 text-center ${
+          dragOver
+            ? 'border-lime bg-lime/5 scale-[1.01]'
+            : 'border-themed hover:border-lime/50'
+        }`}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".csv"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+        <div className="flex flex-col items-center gap-3">
+          <div
+            className={`w-14 h-14 rounded-2xl flex items-center justify-center transition ${
+              dragOver ? 'accent-bg' : 'bg-themed-surface'
+            }`}
+          >
+            {dragOver ? <FileText size={24} /> : <Upload size={24} className="text-themed-muted" />}
           </div>
-          <p className="text-[11px] text-themed-muted leading-relaxed">
-            {Object.values(COLUMN_MAP).map(variants => variants[0]).slice(0, 12).join(', ')}...
-          </p>
+          <div>
+            <p className="font-semibold text-themed">
+              {dragOver ? 'Drop your CSV here' : 'Upload your CSV file'}
+            </p>
+            <p className="text-xs text-themed-muted mt-1">
+              Drag & drop or click to browse · CSV format only
+            </p>
+          </div>
+          <div className="mt-4 p-3 bg-themed-surface rounded-xl max-w-md text-left">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-themed-secondary mb-2">
+              <Info size={12} />
+              Expected columns
+            </div>
+            <p className="text-[11px] text-themed-muted leading-relaxed">
+              {Object.values(COLUMN_MAP)
+                .map((variants) => variants[0])
+                .slice(0, 12)
+                .join(', ')}
+              ...
+            </p>
+          </div>
         </div>
+      </div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-themed bg-themed-surface/50 px-4 py-3">
+        <p className="text-xs text-themed-muted">
+          Need the <span className="text-themed font-medium">QA</span> workspace? Upload Excel/CSV there — not in this box.
+        </p>
+        <button
+          type="button"
+          onClick={() => setCurrentPage('qa-dashboard')}
+          className="inline-flex items-center justify-center gap-2 shrink-0 text-xs font-semibold px-4 py-2 rounded-lg border border-lime/40 bg-lime/10 text-lime hover:bg-lime/20 transition"
+        >
+          <ClipboardCheck size={14} />
+          Open QA data page
+        </button>
       </div>
     </div>
   );

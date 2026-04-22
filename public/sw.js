@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cs-ops-v1';
+const CACHE_NAME = 'cs-ops-v2';
 const PRECACHE = ['/', '/index.html', '/favicon.svg', '/manifest.json'];
 
 self.addEventListener('install', (e) => {

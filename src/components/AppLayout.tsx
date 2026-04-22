@@ -18,6 +18,7 @@ import { exportToCsv } from '../utils/csvParser';
 import { exportPageAsPng, exportPageAsPdf } from '../utils/exportImage';
 import BdReport from './bd/BdReport';
 import TeamPerformance from './team/TeamPerformance';
+import QaDashboard from './qa/QaDashboard';
 
 export default function AppLayout() {
   const uploadState = useStore((s) => s.uploadState);
@@ -89,13 +90,14 @@ export default function AppLayout() {
   }, []);
 
   const hasData = uploadState.status === 'success' && rawData.length > 0;
+  const showMainUploader = currentPage !== 'qa-dashboard';
 
   return (
     <div className="min-h-screen flex flex-col">
       <HeaderBar />
 
       <main id="dashboard-content" className={`flex-1 px-4 lg:px-6 py-4 space-y-4 max-w-[1600px] mx-auto w-full ${hasData ? 'pb-28' : ''}`}>
-        <CsvUploader />
+        {showMainUploader && <CsvUploader />}
 
         {currentPage === 'dashboard' && !hasData && <EmptyState />}
         {currentPage === 'team-performance' && !hasData && <EmptyState />}
@@ -183,6 +185,8 @@ export default function AppLayout() {
         )}
 
         {currentPage === 'bd-report' && <BdReport />}
+
+        {currentPage === 'qa-dashboard' && <QaDashboard />}
       </main>
 
       {hasData && (currentPage === 'dashboard' || currentPage === 'team-performance') && <FloatingFilterBar />}

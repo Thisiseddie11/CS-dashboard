@@ -3,7 +3,9 @@ import type {
   NormalizedRow, Filters, Granularity, Theme, UploadState,
   AppPage, BdFilters, BdGranularity, BdSentimentFilter,
   BdSlideCustomization,
+  QaRow, QaFilters, QaUploadState,
 } from '../types';
+import { DEFAULT_QA_FILTERS } from '../types/qa';
 import { DEFAULT_FILTERS, normalizeFilters } from '../utils/filtering';
 
 const DEFAULT_BD_FILTERS: BdFilters = {
@@ -50,6 +52,11 @@ interface AppState {
   bdNotes: Record<string, string>;
   bdDesign: BdSlideCustomization;
 
+  qaRows: QaRow[];
+  qaUploadState: QaUploadState;
+  qaFilters: QaFilters;
+  qaPassThreshold: number;
+
   setRawData: (data: NormalizedRow[]) => void;
   setUploadState: (state: Partial<UploadState>) => void;
   setFilter: <K extends keyof Filters>(key: K, value: Filters[K]) => void;
@@ -79,6 +86,13 @@ interface AppState {
   moveBdBlock: (id: import('../types').BdBlockId, dir: -1 | 1) => void;
   resetBdDesign: () => void;
   resetBdBlockSizes: () => void;
+
+  setQaRows: (rows: QaRow[]) => void;
+  setQaUploadState: (state: Partial<QaUploadState>) => void;
+  setQaFilter: <K extends keyof QaFilters>(key: K, value: QaFilters[K]) => void;
+  setQaFilters: (patch: Partial<QaFilters>) => void;
+  resetQaFilters: () => void;
+  setQaPassThreshold: (n: number) => void;
 
   hydrateFromSnapshot: (snap: {
     rows: NormalizedRow[];
@@ -165,6 +179,17 @@ export const useStore = create<AppState>((set) => ({
   bdNotes: loadNotes(),
   bdDesign: loadDesign(),
 
+  qaRows: [],
+  qaUploadState: {
+    status: 'idle',
+    fileName: null,
+    rowCount: 0,
+    errors: [],
+    warnings: [],
+  },
+  qaFilters: { ...DEFAULT_QA_FILTERS },
+  qaPassThreshold: 80,
+
   setRawData: (data) => set({ rawData: data }),
 
   setUploadState: (partial) =>
@@ -191,6 +216,16 @@ export const useStore = create<AppState>((set) => ({
   setShowAllLabels: (showAllLabels) => set({ showAllLabels }),
 
   setCurrentPage: (currentPage) => set({ currentPage }),
+
+  setQaRows: (qaRows) => set({ qaRows }),
+  setQaUploadState: (partial) =>
+    set((s) => ({ qaUploadState: { ...s.qaUploadState, ...partial } })),
+  setQaFilter: (key, value) =>
+    set((s) => ({ qaFilters: { ...s.qaFilters, [key]: value } })),
+  setQaFilters: (patch) =>
+    set((s) => ({ qaFilters: { ...s.qaFilters, ...patch } })),
+  resetQaFilters: () => set({ qaFilters: { ...DEFAULT_QA_FILTERS } }),
+  setQaPassThreshold: (qaPassThreshold) => set({ qaPassThreshold }),
   setBdFilter: (key, value) =>
     set((s) => ({ bdFilters: { ...s.bdFilters, [key]: value } })),
   setBdFilters: (patch) =>
@@ -293,5 +328,14 @@ export const useStore = create<AppState>((set) => ({
       selectedAgent: null,
       bdFilters: { ...DEFAULT_BD_FILTERS },
       bdPeriodKey: null,
+      qaRows: [],
+      qaUploadState: {
+        status: 'idle',
+        fileName: null,
+        rowCount: 0,
+        errors: [],
+        warnings: [],
+      },
+      qaFilters: { ...DEFAULT_QA_FILTERS },
     }),
 }));
