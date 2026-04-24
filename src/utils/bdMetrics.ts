@@ -104,6 +104,7 @@ export function applyBdFilters(rows: NormalizedRow[], f: BdFilters): NormalizedR
   const countrySet  = new Set(f.country);
   const verticalSet = new Set(f.vertical);
   const handlerSet  = new Set(f.handlerType);
+  const channelSet  = new Set(f.contactChannel);
   const categorySet = new Set(f.contactCategory);
   const reasonSet   = new Set(f.contactReason);
   const detailSet   = new Set(f.reasonDetails);
@@ -115,6 +116,7 @@ export function applyBdFilters(rows: NormalizedRow[], f: BdFilters): NormalizedR
       const kind = r.isHuman ? 'Human' : r.isBot ? 'Bot' : '';
       if (!handlerSet.has(kind)) return false;
     }
+    if (channelSet.size > 0 && !channelSet.has((r.contactChannel || '').trim())) return false;
     if (categorySet.size > 0 && !categorySet.has((r.contactCategory || '').trim())) return false;
     if (reasonSet.size   > 0 && !reasonSet.has((r.contactReason     || '').trim())) return false;
     if (detailSet.size   > 0 && !detailSet.has((r.reasonDetails     || '').trim())) return false;
@@ -385,7 +387,7 @@ export function detailsInReason(
 /* ---------- misc ---------- */
 export function uniqueValues(
   rows: NormalizedRow[],
-  field: 'country' | 'vertical' | 'contactCategory' | 'contactReason' | 'reasonDetails',
+  field: 'country' | 'vertical' | 'contactChannel' | 'contactCategory' | 'contactReason' | 'reasonDetails',
 ): string[] {
   const set = new Set<string>();
   for (const r of rows) {

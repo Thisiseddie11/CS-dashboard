@@ -14,6 +14,7 @@ const FILTER_LABELS: Record<keyof Filters, string> = {
   language: 'Language',
   vertical: 'Vertical',
   whoContacts: 'Who contacts',
+  contactChannel: 'Contact channel',
   sentiment: 'Sentiment',
   dateFrom: 'From',
   dateTo: 'To',

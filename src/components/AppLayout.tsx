@@ -19,6 +19,7 @@ import { exportPageAsPng, exportPageAsPdf } from '../utils/exportImage';
 import BdReport from './bd/BdReport';
 import TeamPerformance from './team/TeamPerformance';
 import QaDashboard from './qa/QaDashboard';
+import DeepAnalysisPage from './deepAnalysis/DeepAnalysisPage';
 
 export default function AppLayout() {
   const uploadState = useStore((s) => s.uploadState);
@@ -27,6 +28,8 @@ export default function AppLayout() {
   const setSelectedAgent = useStore((s) => s.setSelectedAgent);
   const rawData = useStore((s) => s.rawData);
   const currentPage = useStore((s) => s.currentPage);
+  const dashboardView = useStore((s) => s.dashboardView);
+  const setDashboardView = useStore((s) => s.setDashboardView);
 
   const filtered = useFilteredData();
   const kpis = useKpis(filtered);
@@ -45,6 +48,7 @@ export default function AppLayout() {
       City: r.city,
       Language: r.language,
       Category: r.contactCategory,
+      ContactChannel: r.contactChannel,
       Reason: r.contactReason,
       ReasonDetails: r.reasonDetails,
       Status: r.status,
@@ -113,74 +117,102 @@ export default function AppLayout() {
           <>
             <FilterPanel />
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-themed-muted">
-                Showing {filtered.length.toLocaleString()} of {rawData.length.toLocaleString()} records · Drag panel headers to move, drag edges to resize
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleResetLayout}
-                  className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30"
-                  title="Reset panel positions and sizes"
-                >
-                  <LayoutGrid size={13} />
-                  Reset layout
-                </button>
-                <button
-                  onClick={handleExport}
-                  className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30"
-                >
-                  <Download size={13} />
-                  Export CSV
-                </button>
-                <button
-                  onClick={handleExportPng}
-                  disabled={exporting}
-                  className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30 disabled:opacity-50"
-                >
-                  <Camera size={13} />
-                  {exporting ? 'Exporting…' : 'Save as PNG'}
-                </button>
-                <button
-                  onClick={handleExportPdf}
-                  disabled={exporting}
-                  className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30 disabled:opacity-50"
-                >
-                  <FileText size={13} />
-                  {exporting ? 'Exporting…' : 'Save as PDF'}
-                </button>
-                <button
-                  onClick={handleExportHtml}
-                  disabled={exporting}
-                  className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30 disabled:opacity-50"
-                  title="Download an interactive HTML file with all data embedded"
-                >
-                  <Code2 size={13} />
-                  {exporting ? 'Exporting…' : 'Save as interactive HTML'}
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center gap-1 bg-themed-surface border border-themed rounded-lg p-1 w-fit max-w-full">
+              <button
+                type="button"
+                onClick={() => setDashboardView('kpi')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
+                  dashboardView === 'kpi' ? 'accent-bg' : 'text-themed-muted hover:text-themed'
+                }`}
+              >
+                KPI Tracker
+              </button>
+              <button
+                type="button"
+                onClick={() => setDashboardView('deep')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition ${
+                  dashboardView === 'deep' ? 'accent-bg' : 'text-themed-muted hover:text-themed'
+                }`}
+              >
+                Deep Analysis
+              </button>
             </div>
 
-            <KpiGrid kpis={kpis} />
+            {dashboardView === 'kpi' && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-themed-muted">
+                    Showing {filtered.length.toLocaleString()} of {rawData.length.toLocaleString()} records · Drag panel
+                    headers to move, drag edges to resize
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleResetLayout}
+                      className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30"
+                      title="Reset panel positions and sizes"
+                    >
+                      <LayoutGrid size={13} />
+                      Reset layout
+                    </button>
+                    <button
+                      onClick={handleExport}
+                      className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30"
+                    >
+                      <Download size={13} />
+                      Export CSV
+                    </button>
+                    <button
+                      onClick={handleExportPng}
+                      disabled={exporting}
+                      className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30 disabled:opacity-50"
+                    >
+                      <Camera size={13} />
+                      {exporting ? 'Exporting…' : 'Save as PNG'}
+                    </button>
+                    <button
+                      onClick={handleExportPdf}
+                      disabled={exporting}
+                      className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30 disabled:opacity-50"
+                    >
+                      <FileText size={13} />
+                      {exporting ? 'Exporting…' : 'Save as PDF'}
+                    </button>
+                    <button
+                      onClick={handleExportHtml}
+                      disabled={exporting}
+                      className="flex items-center gap-1.5 text-xs text-themed-muted hover:text-themed transition px-3 py-1.5 rounded-lg border border-themed hover:border-lime/30 disabled:opacity-50"
+                      title="Download an interactive HTML file with all data embedded"
+                    >
+                      <Code2 size={13} />
+                      {exporting ? 'Exporting…' : 'Save as interactive HTML'}
+                    </button>
+                  </div>
+                </div>
 
-            <InsightsSection data={filtered} kpis={kpis} agents={agents} />
+                <KpiGrid kpis={kpis} />
 
-            <DraggableDashboard
-              key={layoutKey}
-              data={filtered}
-              granularity={granularity}
-              activeFilters={activeFilters}
-              agents={agents}
-              onSelectAgent={setSelectedAgent}
-            />
+                <InsightsSection data={filtered} kpis={kpis} agents={agents} />
 
-            {selectedAgent && (
-              <AgentDrilldown
-                data={filtered}
-                agentName={selectedAgent}
-                onClose={() => setSelectedAgent(null)}
-              />
+                <DraggableDashboard
+                  key={layoutKey}
+                  data={filtered}
+                  granularity={granularity}
+                  activeFilters={activeFilters}
+                  agents={agents}
+                  onSelectAgent={setSelectedAgent}
+                />
+
+                {selectedAgent && (
+                  <AgentDrilldown
+                    data={filtered}
+                    agentName={selectedAgent}
+                    onClose={() => setSelectedAgent(null)}
+                  />
+                )}
+              </>
             )}
+
+            {dashboardView === 'deep' && <DeepAnalysisPage data={filtered} />}
           </>
         )}
 
@@ -192,7 +224,7 @@ export default function AppLayout() {
       {hasData && (currentPage === 'dashboard' || currentPage === 'team-performance') && <FloatingFilterBar />}
 
       <footer className="border-t border-themed px-6 py-3 text-center text-[11px] text-themed-muted">
-        CS Ops Dashboard · Made by Noureddine
+        CS Ops Dashboard · Made by Noureddine Hassadi
       </footer>
     </div>
   );

@@ -40,7 +40,7 @@ export default function HeaderBar() {
             </div>
             <div className="min-w-0">
               <h1 className="text-lg sm:text-xl font-bold text-themed truncate">CS Ops Dashboard</h1>
-              <p className="text-xs text-themed-muted">by Noureddine</p>
+              <p className="text-xs text-themed-muted">by Noureddine Hassadi</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">

@@ -12,6 +12,7 @@ const DEFAULT_BD_FILTERS: BdFilters = {
   country: [],
   vertical: [],
   handlerType: [],
+  contactChannel: [],
   contactCategory: [],
   contactReason: [],
   reasonDetails: [],
@@ -42,6 +43,8 @@ interface AppState {
   selectedAgent: string | null;
   filtersOpen: boolean;
   showAllLabels: boolean;
+  /** When on main dashboard: KPI Tracker vs Deep Analysis */
+  dashboardView: 'kpi' | 'deep';
 
   currentPage: AppPage;
   bdFilters: BdFilters;
@@ -67,6 +70,7 @@ interface AppState {
   setSelectedAgent: (name: string | null) => void;
   toggleFilters: () => void;
   setShowAllLabels: (v: boolean) => void;
+  setDashboardView: (v: 'kpi' | 'deep') => void;
 
   setCurrentPage: (p: AppPage) => void;
   setBdFilter: <K extends keyof BdFilters>(key: K, value: BdFilters[K]) => void;
@@ -169,6 +173,7 @@ export const useStore = create<AppState>((set) => ({
   selectedAgent: null,
   filtersOpen: false,
   showAllLabels: false,
+  dashboardView: 'kpi',
 
   currentPage: 'dashboard',
   bdFilters: { ...DEFAULT_BD_FILTERS },
@@ -214,6 +219,7 @@ export const useStore = create<AppState>((set) => ({
   setSelectedAgent: (selectedAgent) => set({ selectedAgent }),
   toggleFilters: () => set((s) => ({ filtersOpen: !s.filtersOpen })),
   setShowAllLabels: (showAllLabels) => set({ showAllLabels }),
+  setDashboardView: (dashboardView) => set({ dashboardView }),
 
   setCurrentPage: (currentPage) => set({ currentPage }),
 
@@ -326,6 +332,7 @@ export const useStore = create<AppState>((set) => ({
       },
       filters: { ...DEFAULT_FILTERS },
       selectedAgent: null,
+      dashboardView: 'kpi',
       bdFilters: { ...DEFAULT_BD_FILTERS },
       bdPeriodKey: null,
       qaRows: [],

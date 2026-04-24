@@ -34,6 +34,7 @@ export default function FilterPanel() {
     language: getUniqueValues(rawData, 'language'),
     vertical: getUniqueValues(rawData, 'vertical'),
     whoContacts: getUniqueValues(rawData, 'whoContacts'),
+    contactChannel: getUniqueValues(rawData, 'contactChannel'),
     sentiment: ['CSAT', 'DSAT', 'Neutral', 'Without answer'],
   }), [rawData]);
 
@@ -147,6 +148,12 @@ export default function FilterPanel() {
               value={filters.whoContacts}
               options={options.whoContacts}
               onChange={(v) => setFilter('whoContacts', v)}
+            />
+            <MultiSelect
+              label="Contact channel"
+              value={filters.contactChannel}
+              options={options.contactChannel}
+              onChange={(v) => setFilter('contactChannel', v)}
             />
             <MultiSelect
               label="Sentiment"

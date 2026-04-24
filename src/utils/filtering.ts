@@ -12,6 +12,7 @@ export const DEFAULT_FILTERS: Filters = {
   language: [],
   vertical: [],
   whoContacts: [],
+  contactChannel: [],
   sentiment: [],
   dateFrom: '',
   dateTo: '',
@@ -45,6 +46,7 @@ export function normalizeFilters(input: unknown): Filters {
     language: coerceMulti(src.language),
     vertical: coerceMulti(src.vertical),
     whoContacts: coerceMulti(src.whoContacts),
+    contactChannel: coerceMulti(src.contactChannel),
     sentiment: coerceMulti(src.sentiment),
     dateFrom: typeof src.dateFrom === 'string' ? src.dateFrom : '',
     dateTo: typeof src.dateTo === 'string' ? src.dateTo : '',
@@ -64,6 +66,7 @@ export function applyFilters(data: NormalizedRow[], filters: Filters): Normalize
   const langSet = new Set(filters.language);
   const verticalSet = new Set(filters.vertical);
   const whoSet = new Set(filters.whoContacts);
+  const contactChannelSet = new Set(filters.contactChannel);
   const sentimentSet = new Set(filters.sentiment);
 
   const dateFrom = filters.dateFrom ? new Date(filters.dateFrom) : null;
@@ -85,6 +88,7 @@ export function applyFilters(data: NormalizedRow[], filters: Filters): Normalize
     if (langSet.size > 0 && !langSet.has(row.language)) return false;
     if (verticalSet.size > 0 && !verticalSet.has(row.vertical)) return false;
     if (whoSet.size > 0 && !whoSet.has(row.whoContacts)) return false;
+    if (contactChannelSet.size > 0 && !contactChannelSet.has(row.contactChannel)) return false;
     if (sentimentSet.size > 0 && !sentimentSet.has(row.sentiment)) return false;
 
     if (dateFrom && row.date && row.date < dateFrom) return false;
@@ -118,5 +122,6 @@ export const MULTI_FILTER_KEYS: MultiFilterKey[] = [
   'language',
   'vertical',
   'whoContacts',
+  'contactChannel',
   'sentiment',
 ];

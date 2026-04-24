@@ -518,6 +518,7 @@ export default function BdReport() {
           pushGroup(bdFilters.country);
           pushGroup(bdFilters.vertical);
           pushGroup(bdFilters.handlerType);
+          pushGroup(bdFilters.contactChannel);
           pushGroup(bdFilters.contactCategory);
           pushGroup(bdFilters.contactReason);
           pushGroup(bdFilters.reasonDetails);
@@ -562,6 +563,7 @@ function SlideHeader({
   pushGroup(bd.country);
   pushGroup(bd.vertical);
   pushGroup(bd.handlerType);
+  pushGroup(bd.contactChannel);
   pushGroup(bd.contactCategory);
   pushGroup(bd.contactReason);
   pushGroup(bd.reasonDetails);

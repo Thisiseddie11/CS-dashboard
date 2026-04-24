@@ -8,7 +8,22 @@
 export const COLUMN_MAP: Record<string, string[]> = {
   date:                ['date', 'dt', 'day', 'report_date'],
   creationTime:        ['creation time', 'creation_time', 'created_at', 'timestamp', 'datetime'],
-  caseOrigin:          ['case origin', 'case_origin', 'origin', 'channel', 'source'],
+  /**
+   * Chat vs email (e.g. "Just chats" / "Just emails").
+   * In the KPI export the column is **Case Origin** (often column C) — map here, not under `caseOrigin`.
+   */
+  contactChannel: [
+    'case origin',
+    'case_origin',
+    'channel of contact',
+    'contact channel',
+    'kpi channel',
+    'email or chat',
+    'emails or chats',
+    'channel',
+  ],
+  /** Distinguish from the KPI "Case Origin" column — use `contactChannel` for that header. */
+  caseOrigin: ['origin', 'source'],
   operator:            ['operator', 'agent', 'op_name', 'agent_name', 'handler', 'rep', 'representative'],
   userId:              ['user id', 'user_id', 'userid', 'customer_id', 'cust_id'],
   resolution:          ['resolution', 'resolved', 'resolution_status'],
@@ -55,4 +70,5 @@ export const RECOMMENDED_COLUMNS = [
   'contactReason',
   'vertical',
   'whoContacts',
+  'contactChannel',
 ];

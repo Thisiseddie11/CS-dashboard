@@ -22,6 +22,8 @@ export interface NormalizedRow {
   handleTimeByStrike: number | null; // seconds
   vertical: string;
   whoContacts: string;
+  /** e.g. "Just emails" / "Just chats" (channel of contact in KPI file). */
+  contactChannel: string;
   contactCategory: string;
   contactReason: string;
   reasonDetails: string;
@@ -48,6 +50,7 @@ export interface Filters {
   language: string[];
   vertical: string[];
   whoContacts: string[];
+  contactChannel: string[];
   sentiment: string[];
   /** Date range stays as a single ISO date string (inclusive). */
   dateFrom: string;
@@ -67,6 +70,7 @@ export type MultiFilterKey =
   | 'language'
   | 'vertical'
   | 'whoContacts'
+  | 'contactChannel'
   | 'sentiment';
 
 export type Granularity = 'auto' | '30min' | '1hour' | 'daily' | 'weekly';
@@ -179,6 +183,7 @@ export interface BdFilters {
   country: string[];
   vertical: string[];
   handlerType: string[]; // subset of ['Human', 'Bot']
+  contactChannel: string[];
   contactCategory: string[];
   contactReason: string[];
   reasonDetails: string[];

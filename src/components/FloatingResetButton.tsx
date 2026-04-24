@@ -21,6 +21,7 @@ const PILL_FILTER_CONFIG: { key: MultiFilterKey; label: string }[] = [
   { key: 'sentiment', label: 'Satisfaction' },
   { key: 'language', label: 'Language' },
   { key: 'vertical', label: 'Vertical' },
+  { key: 'contactChannel', label: 'Channel' },
   { key: 'status', label: 'Status' },
 ];
 
@@ -50,6 +51,7 @@ export default function FloatingFilterBar() {
     contactCategory: getUniqueValues(rawData, 'contactCategory'),
     language: getUniqueValues(rawData, 'language'),
     vertical: getUniqueValues(rawData, 'vertical'),
+    contactChannel: getUniqueValues(rawData, 'contactChannel'),
     sentiment: ['CSAT', 'DSAT', 'Neutral', 'Without answer'],
     status: getUniqueValues(rawData, 'status'),
   }), [rawData]);
@@ -237,6 +239,13 @@ export default function FloatingFilterBar() {
                   value={filters.vertical}
                   options={options.vertical}
                   onChange={(v) => setFilter('vertical', v)}
+                />
+                <MultiSelect
+                  compact
+                  label="Channel"
+                  value={filters.contactChannel}
+                  options={options.contactChannel}
+                  onChange={(v) => setFilter('contactChannel', v)}
                 />
                 <MultiSelect
                   compact

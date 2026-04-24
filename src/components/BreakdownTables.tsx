@@ -17,6 +17,7 @@ export const BREAKDOWNS: { field: keyof NormalizedRow; label: string; filterKey:
   { field: 'vertical', label: 'By Vertical', filterKey: 'vertical' },
   { field: 'status', label: 'By Status', filterKey: 'status' },
   { field: 'whoContacts', label: 'By Who Contacts', filterKey: 'whoContacts' },
+  { field: 'contactChannel', label: 'By Contact Channel', filterKey: 'contactChannel' },
 ];
 
 type SortKey = 'label' | 'count' | 'csatPct' | 'dsatPct';

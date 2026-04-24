@@ -113,6 +113,7 @@ export function normalizeRow(row: RawRow, resolver: FieldResolver): NormalizedRo
     handleTimeByStrike: parseTimeToSeconds(get(row, resolver, 'handleTimeByStrike')),
     vertical: get(row, resolver, 'vertical'),
     whoContacts: get(row, resolver, 'whoContacts'),
+    contactChannel: get(row, resolver, 'contactChannel'),
     contactCategory: get(row, resolver, 'contactCategory'),
     contactReason: get(row, resolver, 'contactReason'),
     reasonDetails: get(row, resolver, 'reasonDetails'),

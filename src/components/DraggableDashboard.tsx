@@ -56,6 +56,7 @@ const CATEGORY_CHARTS: {
   { field: 'contactReason', title: 'Reason Trend', subtitle: 'Top contact reasons over time' },
   { field: 'status', title: 'Status Trend', subtitle: 'Case statuses over time' },
   { field: 'whoContacts', title: 'Who Contacts Trend', subtitle: 'Contact type distribution over time' },
+  { field: 'contactChannel', title: 'Contact Channel Trend', subtitle: 'Chat vs email (KPI column) over time' },
   { field: 'vertical', title: 'Vertical Trend', subtitle: 'Business verticals over time' },
 ];
 

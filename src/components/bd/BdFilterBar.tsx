@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Globe2, Layers, Bot, Folder, MessageSquare, FileText } from 'lucide-react';
+import { Globe2, Layers, Bot, MessagesSquare, Folder, MessageSquare, FileText } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { applyBdFilters, uniqueValues } from '../../utils/bdMetrics';
 import type { BdFilters } from '../../types';
@@ -14,6 +14,7 @@ export default function BdFilterBar() {
 
   const countries = useMemo(() => uniqueValues(rawData, 'country'), [rawData]);
   const verticals = useMemo(() => uniqueValues(rawData, 'vertical'), [rawData]);
+  const contactChannels = useMemo(() => uniqueValues(rawData, 'contactChannel'), [rawData]);
 
   // Each taxonomy dropdown is scoped to the filters "above" it so its options
   // only include values that actually have rows in the current context.
@@ -60,6 +61,7 @@ export default function BdFilterBar() {
     bdFilters.country.length > 0 ||
     bdFilters.vertical.length > 0 ||
     bdFilters.handlerType.length > 0 ||
+    bdFilters.contactChannel.length > 0 ||
     bdFilters.contactCategory.length > 0 ||
     bdFilters.contactReason.length > 0 ||
     bdFilters.reasonDetails.length > 0;
@@ -119,6 +121,16 @@ export default function BdFilterBar() {
           allLabel="All verticals"
           onChange={(v) => setBdFilter('vertical', v)}
           className="min-w-[180px]"
+        />
+
+        <MultiSelect
+          label="Contact channel"
+          icon={<MessagesSquare size={13} />}
+          value={bdFilters.contactChannel}
+          options={contactChannels}
+          allLabel="All channels"
+          onChange={(v) => setBdFilter('contactChannel', v)}
+          className="min-w-[200px]"
         />
 
         <div className="flex flex-col gap-1">
